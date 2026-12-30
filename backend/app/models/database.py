@@ -8,11 +8,17 @@ from typing import Any, Dict, List, Optional
 from app.config import settings
 
 
+import os
+
+
 def _db_path() -> str:
     url = settings.database_url
     if url.startswith("sqlite:///"):
-        return url.replace("sqlite:///", "", 1)
-    return "career_assistant.db"
+        path = url.replace("sqlite:///", "", 1)
+        if os.environ.get("VERCEL") and not os.path.isabs(path):
+            return os.path.join("/tmp", os.path.basename(path))
+        return path
+    return "/tmp/career_assistant.db" if os.environ.get("VERCEL") else "career_assistant.db"
 
 
 @contextmanager
