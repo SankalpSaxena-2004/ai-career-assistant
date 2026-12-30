@@ -1,6 +1,6 @@
 # CareerPilot AI — Multi-Agent AI Career Assistant
 
-A modern, full-stack **AI Career Assistant** built with **Python**, **FastAPI**, **LangGraph**, and **React + Tailwind CSS**.  
+A modern, full-stack **AI Career Assistant** built with **Python**, **LangGraph**, **Streamlit**, **FastAPI**, and **React + Tailwind CSS**.  
 Collaborating AI agents analyze resumes, search and rank matching jobs, optimize for Applicant Tracking Systems (ATS), generate tailored cover letters, and track your application pipeline.
 
 ---
@@ -16,75 +16,37 @@ The backend orchestrates a `StateGraph` in [`backend/app/agents/career_graph.py`
 5. **ATSOptimizerAgent** — Evaluates ATS keyword coverage, formatting compliance, and generates quantified bullet-point rewrites.
 6. **CoverLetterAgent** — Crafts tailored cover letters in `Professional`, `Enthusiastic`, or `Concise` tones.
 
-> **Zero-Config Local Mode + Live LLM Support**: Works out-of-the-box with the built-in deterministic NLP career engine, and seamlessly upgrades to **OpenAI** (`OPENAI_API_KEY`) or **Google Gemini** (`GEMINI_API_KEY`) when configured in `backend/.env`.
-
----
-
-## Project Structure
-
-```text
-ai-career-assistant/
-├── backend/
-│   ├── app/
-│   │   ├── agents/career_graph.py   # LangGraph StateGraph & 6 collaborating agents
-│   │   ├── api/routes.py            # FastAPI REST endpoints
-│   │   ├── models/database.py       # SQLite persistence (resumes, applications, runs)
-│   │   ├── models/schemas.py        # Pydantic request/response models
-│   │   ├── services/                # Resume parser, LLM client, job provider
-│   │   ├── config.py                # Environment settings
-│   │   └── main.py                  # FastAPI app + static frontend mount
-│   ├── tests/test_api.py            # End-to-end pytest suite
-│   ├── requirements.txt
-│   └── .env.example
-├── frontend/
-│   ├── src/
-│   │   ├── components/              # Responsive React dashboard tabs
-│   │   ├── api.js                   # Backend API client
-│   │   └── App.jsx                  # Main dashboard shell
-│   ├── package.json
-│   └── vite.config.js
-├── Dockerfile                       # Multi-stage production container
-└── render.yaml                      # Render Blueprint deployment config
-```
+> **Zero-Config Local Mode + Live LLM Support**: Works out-of-the-box with the built-in deterministic NLP career engine, and seamlessly upgrades to **OpenAI** (`OPENAI_API_KEY`) or **Google Gemini** (`GEMINI_API_KEY`) when configured in `backend/.env` or Streamlit Secrets.
 
 ---
 
 ## Local Setup Instructions
 
-### Prerequisites
-- Python 3.11+
-- Node.js 20+ and npm
-
-### 1. Backend Setup
+### Option A: Run the Streamlit App (Recommended)
 ```bash
-cd backend
-python -m venv .venv
-# Windows:
-.venv\Scripts\activate
-# macOS/Linux:
-# source .venv/bin/activate
-
 pip install -r requirements.txt
-cp .env.example .env   # Optional: add OPENAI_API_KEY or GEMINI_API_KEY
-uvicorn app.main:app --reload --port 8000
+streamlit run streamlit_app.py
 ```
+Open **http://localhost:8501** in your browser.
 
-### 2. Frontend Setup (Development Mode)
-```bash
-cd frontend
-npm install
-npm run dev
-```
-Open **http://localhost:5173** in your browser (Vite proxies `/api` requests to FastAPI on port `8000`).
+### Option B: Run FastAPI + React Dashboard
+1. **Backend**:
+   ```bash
+   cd backend
+   python -m venv .venv
+   .venv\Scripts\activate   # Windows (macOS/Linux: source .venv/bin/activate)
+   pip install -r requirements.txt
+   uvicorn app.main:app --reload --port 8000
+   ```
+2. **Frontend**:
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+   Open **http://localhost:5173** in your browser.
 
-### 3. Production Single-Server Mode
-```bash
-cd frontend && npm run build
-cd ../backend && uvicorn app.main:app --host 0.0.0.0 --port 8000
-```
-FastAPI automatically serves the built React app at **http://localhost:8000**.
-
-### 4. Run Tests
+### Run Automated Tests
 ```bash
 cd backend
 pytest -v tests/test_api.py
@@ -92,7 +54,11 @@ pytest -v tests/test_api.py
 
 ---
 
-## Deployment
+## Deploy on Streamlit Community Cloud
 
-- **Docker**: `docker build -t careerpilot-ai . && docker run -p 8000:8000 careerpilot-ai`
-- **Render**: Connect your GitHub repository and deploy using the included `render.yaml` Blueprint.
+1. Open [Streamlit Community Cloud](https://share.streamlit.io/deploy?repository=SankalpSaxena-2004/ai-career-assistant&branch=main&mainModule=streamlit_app.py).
+2. Sign in with GitHub and confirm:
+   - **Repository**: `SankalpSaxena-2004/ai-career-assistant`
+   - **Branch**: `main`
+   - **Main file path**: `streamlit_app.py`
+3. Click **Deploy!** (Optionally add `OPENAI_API_KEY` or `GEMINI_API_KEY` in *Advanced settings → Secrets*).
